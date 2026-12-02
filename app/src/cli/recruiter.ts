@@ -98,7 +98,7 @@ async function recruiterSyncCmd(flags: Flags): Promise<void> {
     await notifyChange("recruiters");
     const names = result.changes.map((c) => c.name).join(", ");
     const { activityCmd } = await import("./records.ts");
-    await activityCmd({
+    await activityCmd("log", {
       kind: "recruiter_sync",
       skill: "recruiter-sync",
       summary: `Sync: ${result.changes.length} accepted (${names})`,

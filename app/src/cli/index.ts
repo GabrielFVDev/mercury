@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { parseFlags } from "./flags.ts";
+import { parseFlags, wantsHelp } from "./flags.ts";
 import { initCmd } from "./init.ts";
 import { setupCmd } from "./setup.ts";
 import { recruiterCmd } from "./recruiter.ts";
@@ -49,7 +49,7 @@ Write API (used by skills):
   mercury match --labels '["Email",...]' [--threshold-pct N]   Map ATS form labels to stored answers
   mercury detect-portal --url <application-url>       Identify the ATS + its known field selectors
   mercury export --typ <file> --out <file.pdf>        Compile a Typst doc to PDF
-  mercury activity log [--kind --skill --summary --payload]
+  mercury activity log --summary <s> [--kind --skill --payload]
 
 Options:
   -h, --help        Show this help
@@ -61,7 +61,10 @@ async function main() {
   const cmd = argv[0];
   const rest = argv.slice(1);
 
-  if (!cmd || cmd === "-h" || cmd === "--help") {
+  // A help request anywhere (`mercury activity log --help`) must print help and
+  // stop here: write commands treat unknown flags as absent and would otherwise
+  // insert an empty row.
+  if (!cmd || cmd === "-h" || cmd === "--help" || wantsHelp(rest)) {
     console.log(HELP);
     await maybePrintUpdateNotice();
     return;
@@ -121,10 +124,10 @@ async function main() {
       await jobCmd(positionals[0] ?? "", flags);
       break;
     case "metric":
-      await metricCmd(flags); // `record` subcommand is implicit
+      await metricCmd(positionals[0] ?? "", flags);
       break;
     case "score":
-      await scoreCmd(flags);
+      await scoreCmd(positionals[0] ?? "", flags);
       break;
     case "interview":
       await interviewCmd(positionals[0] ?? "", flags);
@@ -151,7 +154,7 @@ async function main() {
       break;
     }
     case "activity":
-      await activityCmd(flags);
+      await activityCmd(positionals[0] ?? "", flags);
       break;
     case "linkedin": {
       const { linkedinCmd } = await import("./linkedin.ts");

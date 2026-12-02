@@ -25,6 +25,16 @@ export function parseFlags(argv: string[]): { positionals: string[]; flags: Flag
   return { positionals, flags };
 }
 
+/**
+ * True when the arguments after the command ask for help: `--help` anywhere,
+ * or `-h` as a standalone word (not consumed as another flag's value).
+ * Checked before dispatch so a help request never reaches a write command.
+ */
+export function wantsHelp(argv: string[]): boolean {
+  const { positionals, flags } = parseFlags(argv);
+  return flags.help !== undefined || positionals.includes("-h");
+}
+
 export function str(flags: Flags, key: string): string | undefined {
   const v = flags[key];
   return typeof v === "string" ? v : undefined;

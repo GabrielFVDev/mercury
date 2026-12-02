@@ -34,7 +34,11 @@ export async function jobCmd(sub: string, flags: Flags): Promise<void> {
 }
 
 /** mercury metric record */
-export async function metricCmd(flags: Flags): Promise<void> {
+export async function metricCmd(sub: string, flags: Flags): Promise<void> {
+  if (sub !== "record") {
+    console.error(`unknown metric subcommand: ${sub || "(none)"} — usage: mercury metric record [...]`);
+    process.exit(1);
+  }
   const d = db();
   const row = d.query(`
     INSERT INTO profile_metrics (captured_at, search_appearances, profile_views, post_impressions, connections, score, breakdown_json)
@@ -54,7 +58,11 @@ export async function metricCmd(flags: Flags): Promise<void> {
 }
 
 /** mercury score record — convenience that records a score-only metric row */
-export async function scoreCmd(flags: Flags): Promise<void> {
+export async function scoreCmd(sub: string, flags: Flags): Promise<void> {
+  if (sub !== "record") {
+    console.error(`unknown score subcommand: ${sub || "(none)"} — usage: mercury score record --value <n>`);
+    process.exit(1);
+  }
   const d = db();
   const value = int(flags, "value");
   if (value === undefined) {
@@ -203,7 +211,12 @@ export async function answerCmd(sub: string, flags: Flags): Promise<void> {
 }
 
 /** mercury activity log */
-export async function activityCmd(flags: Flags): Promise<void> {
+export async function activityCmd(sub: string, flags: Flags): Promise<void> {
+  if (sub !== "log") {
+    console.error(`unknown activity subcommand: ${sub || "(none)"} — usage: mercury activity log --summary <s> [...]`);
+    process.exit(1);
+  }
+  const summary = reqStr(flags, "summary");
   const d = db();
   d.query(`
     INSERT INTO activity_log (kind, skill, summary, payload_json)
@@ -211,7 +224,7 @@ export async function activityCmd(flags: Flags): Promise<void> {
   `).run({
     $kind: str(flags, "kind") ?? "skill-run",
     $skill: str(flags, "skill") ?? null,
-    $summary: str(flags, "summary") ?? null,
+    $summary: summary,
     $payload: str(flags, "payload") ?? null,
   });
   await notifyChange("activity_log");

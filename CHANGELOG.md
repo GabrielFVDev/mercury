@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **CLI: a help request no longer writes to the database.** `--help` / `-h`
+  after a command (`mercury activity --help`, `mercury job save --help`, …) was
+  parsed as an unknown flag and ignored, so write commands inserted an empty
+  row. The entry point now prints the help and stops before dispatch whenever
+  `--help` (anywhere) or a standalone `-h` follows the command. `activity`,
+  `metric` and `score` now require their subcommand (`log` / `record`), like
+  `job save` already did, and `activity log` requires `--summary`. All
+  documented calls in the skills already pass these, so nothing else changes.
+
 ## [0.9.1] - 2026-06-27
 
 ### Changed
